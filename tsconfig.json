@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "types": ["node", "vite/client"],
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@theme-helper/theme-ir": ["packages/theme-ir/src/index.ts"],
+      "@theme-helper/color-engine": ["packages/color-engine/src/index.ts"],
+      "@theme-helper/role-solver": ["packages/role-solver/src/index.ts"],
+      "@theme-helper/audit": ["packages/audit/src/index.ts"],
+      "@theme-helper/exporters": ["packages/exporters/src/index.ts"]
+    }
+  },
+  "include": ["packages/**/*.ts", "packages/**/*.d.ts", "apps/**/*.ts", "apps/**/*.tsx", "vitest.config.ts"],
+  "exclude": ["node_modules", "**/dist"]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@theme-helper/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "theme-helper": "./src/index.ts"
+  },
+  "dependencies": {
+    "@theme-helper/audit": "0.1.0",
+    "@theme-helper/color-engine": "0.1.0",
+    "@theme-helper/exporters": "0.1.0",
+    "@theme-helper/role-solver": "0.1.0",
+    "@theme-helper/theme-ir": "0.1.0"
+  }
+}
