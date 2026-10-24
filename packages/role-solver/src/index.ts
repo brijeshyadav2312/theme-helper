@@ -1,6 +1,8 @@
 import {
   PAIR_RULES,
   ROLE_NAMES,
+  EDITABLE_SURFACE_ROLES,
+  normalizeHex,
   normalizeThemeConfig,
   type Mode,
   type PairRule,
@@ -12,6 +14,7 @@ import {
   type ThemeConfigInput,
   type ThemeIR,
   type ThemePalettes,
+  type EditableSurfaceRole,
 } from "@theme-helper/theme-ir";
 import {
   bestOnColor,
@@ -55,6 +58,12 @@ export interface SolveResult {
 
 export interface BuildOptions {
   readonly name?: string;
+  readonly surfaceOverrides?: SurfaceOverrides;
+}
+
+export interface SurfaceOverrides {
+  readonly light?: Partial<Record<EditableSurfaceRole, string>>;
+  readonly dark?: Partial<Record<EditableSurfaceRole, string>>;
 }
 
 type MutableRoles = Partial<Record<RoleName, string>>;
@@ -245,8 +254,16 @@ function solveMode(
   palettes: ThemePalettes,
   config: ThemeConfig,
   mode: Mode,
+  surfaceOverrides: SurfaceOverrides | undefined,
 ): MutableRoles {
   const roles = assignBaseline(palettes, config, mode);
+  const overrides = surfaceOverrides?.[mode];
+  if (overrides) {
+    for (const role of EDITABLE_SURFACE_ROLES) {
+      const value = overrides[role];
+      if (value !== undefined) roles[role] = value;
+    }
+  }
   const candidates = [requireRole(roles, "background"), requireRole(roles, "surface")];
 
   for (let pass = 0; pass < 12; pass += 1) {
@@ -331,9 +348,42 @@ function hash(value: string): string {
   return (result >>> 0).toString(36);
 }
 
-export function createThemeId(input: ThemeConfigInput, name: string): string {
+function canonicalOverrides(overrides: SurfaceOverrides | undefined): string {
+  if (!overrides) return "";
+  const canonical = {} as Record<Mode, Partial<Record<EditableSurfaceRole, string>>>;
+  for (const mode of ["light", "dark"] as const) {
+    const values = overrides[mode];
+    canonical[mode] = {};
+    for (const role of EDITABLE_SURFACE_ROLES) {
+      const value = values?.[role];
+      if (value !== undefined) canonical[mode][role] = value;
+    }
+  }
+  return JSON.stringify(canonical);
+}
+
+function normalizeSurfaceOverrides(overrides: SurfaceOverrides | undefined): SurfaceOverrides | undefined {
+  if (!overrides) return undefined;
+  const normalized: SurfaceOverrides = { light: {}, dark: {} };
+  for (const mode of ["light", "dark"] as const) {
+    const values = overrides[mode];
+    if (!values) continue;
+    const target = normalized[mode] as Partial<Record<EditableSurfaceRole, string>>;
+    for (const role of EDITABLE_SURFACE_ROLES) {
+      const value = values[role];
+      if (value !== undefined) target[role] = normalizeHex(value);
+    }
+  }
+  return normalized;
+}
+
+export function createThemeId(
+  input: ThemeConfigInput,
+  name: string,
+  surfaceOverrides?: SurfaceOverrides,
+): string {
   const config = normalizeThemeConfig(input);
-  return `${slugify(name) || "theme"}-${hash(JSON.stringify(config))}`;
+  return `${slugify(name) || "theme"}-${hash(JSON.stringify(config) + canonicalOverrides(surfaceOverrides))}`;
 }
 
 export function solveTheme(
@@ -341,11 +391,12 @@ export function solveTheme(
   options: BuildOptions = {},
 ): SolveResult {
   const config = normalizeThemeConfig(input);
+  const surfaceOverrides = normalizeSurfaceOverrides(options.surfaceOverrides);
   const palettes = buildPalettes(config);
   const name = options.name ?? `Theme ${config.seed.slice(1).toUpperCase()}`;
 
-  const lightRoles = solveMode(palettes, config, "light");
-  const darkRoles = solveMode(palettes, config, "dark");
+  const lightRoles = solveMode(palettes, config, "light", surfaceOverrides);
+  const darkRoles = solveMode(palettes, config, "dark", surfaceOverrides);
 
   const lightMap = { ...lightRoles } as RoleMap;
   const darkMap = { ...darkRoles } as RoleMap;
@@ -363,7 +414,7 @@ export function solveTheme(
     irVersion: "1.0.0",
     meta: {
       name,
-      id: createThemeId(config, name),
+      id: createThemeId(config, name, surfaceOverrides),
       generator: "theme-helper",
       version: "0.1.0",
     },

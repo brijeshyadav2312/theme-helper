@@ -10,8 +10,8 @@ function Section({
   readonly children: React.ReactNode;
 }) {
   return (
-    <section className="cg-section">
-      <div className="cg-section-head">
+    <section className="cg-section" data-theme-role="surface-raised">
+      <div className="cg-section-head" data-theme-role="surface">
         <h3>{title}</h3>
         <p>{subtitle}</p>
       </div>
@@ -22,7 +22,7 @@ function Section({
 
 export function ComponentGallery() {
   return (
-    <div className="cg">
+    <div className="cg" data-theme-role="background">
       <header className="cg-header">
         <p className="pa-eyebrow">Component gallery</p>
         <h2>Every element, checked</h2>
@@ -56,24 +56,24 @@ export function ComponentGallery() {
         <div className="cg-form-grid">
           <label className="cg-field">
             <span className="cg-label">Work email</span>
-            <input defaultValue="brije@threadline.app" />
+            <input defaultValue="brije@threadline.app" data-theme-role="input-bg" />
             <small className="cg-hint">We only use this for receipts.</small>
           </label>
           <label className="cg-field">
             <span className="cg-label">Search</span>
             <span className="cg-input-icon">
               <Icon name="search" size={15} />
-              <input placeholder="Search projects…" />
+              <input placeholder="Search projects…" data-theme-role="input-bg" />
             </span>
           </label>
           <label className="cg-field cg-field-error">
             <span className="cg-label">Workspace slug</span>
-            <input defaultValue="thread line" aria-invalid="true" />
+            <input defaultValue="thread line" aria-invalid="true" data-theme-role="input-bg" />
             <small className="cg-error">Use lowercase letters and hyphens only.</small>
           </label>
           <label className="cg-field">
             <span className="cg-label">Role</span>
-            <select defaultValue="designer">
+            <select defaultValue="designer" data-theme-role="input-bg">
               <option value="designer">Product designer</option>
               <option value="engineer">Engineer</option>
               <option value="pm">Product manager</option>
@@ -81,11 +81,11 @@ export function ComponentGallery() {
           </label>
           <label className="cg-field">
             <span className="cg-label">Notes</span>
-            <textarea defaultValue="Ship the contrast audit before Friday." rows={3} />
+            <textarea defaultValue="Ship the contrast audit before Friday." rows={3} data-theme-role="input-bg" />
           </label>
           <label className="cg-field cg-field-disabled">
             <span className="cg-label">Billing ID</span>
-            <input defaultValue="cus_9f2a" disabled />
+            <input defaultValue="cus_9f2a" disabled data-theme-role="input-bg" />
             <small className="cg-hint">Managed by your admin.</small>
           </label>
         </div>

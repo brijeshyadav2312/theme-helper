@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { DEFAULT_SETTINGS, readSettings } from "./settings.js";
+import { DEFAULT_SETTINGS, readSettings, writeSettings } from "./settings.js";
 
 const originalWindow = globalThis.window;
 
@@ -30,5 +30,47 @@ describe("URL settings", () => {
     expect(settings.contrast).toBe(71);
     expect(settings.radius).toBe(9);
     expect(settings.accentHueShift).toBe(12.3);
+  });
+
+  it("accepts only known surface roles and valid colors from the URL", () => {
+    const settings = readFrom(
+      `?surfaces=${encodeURIComponent(JSON.stringify({
+        light: { "surface-raised": "#ABC", unknown: "#123456", surface: "bad" },
+        dark: { background: "#111827" },
+      }))}`,
+    );
+    expect(settings.surfaceOverrides).toEqual({
+      light: { "surface-raised": "#aabbcc" },
+      dark: { background: "#111827" },
+    });
+  });
+
+  it("falls back safely for malformed surface override JSON", () => {
+    expect(readFrom("?surfaces=%7Bbroken").surfaceOverrides).toEqual({ light: {}, dark: {} });
+  });
+
+  it("round-trips surface overrides through the shareable URL", () => {
+    let nextUrl = "";
+    globalThis.window = {
+      location: { search: "", pathname: "/" },
+      history: { replaceState: (_state: unknown, _title: string, url: string) => { nextUrl = url; } },
+    } as Window & typeof globalThis;
+
+    writeSettings({
+      ...DEFAULT_SETTINGS,
+      panelTab: "surfaces",
+      surfaceOverrides: {
+        light: { "surface-raised": "#aabbcc" },
+        dark: { background: "#111827" },
+      },
+    });
+
+    globalThis.window = {
+      location: { search: nextUrl.slice(nextUrl.indexOf("?")) },
+    } as Window & typeof globalThis;
+    const restored = readSettings();
+    expect(restored.panelTab).toBe("surfaces");
+    expect(restored.surfaceOverrides.dark.background).toBe("#111827");
+    expect(restored.surfaceOverrides.light["surface-raised"]).toBe("#aabbcc");
   });
 });

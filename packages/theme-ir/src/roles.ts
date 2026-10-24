@@ -184,6 +184,19 @@ const SURFACE_ROLE_SET: ReadonlySet<RoleName> = new Set<RoleName>([
   ]),
 ]);
 
+export const EDITABLE_SURFACE_ROLES = [
+  "background",
+  "surface",
+  "surface-raised",
+  "surface-sunken",
+  "surface-overlay",
+  "surface-selected",
+  "surface-inverse",
+  "input-bg",
+] as const satisfies readonly RoleName[];
+
+export type EditableSurfaceRole = (typeof EDITABLE_SURFACE_ROLES)[number];
+
 function buildMeta(): Record<RoleName, RoleMeta> {
   const meta = {} as Record<RoleName, RoleMeta>;
   for (const [name, kind, group, description] of ROLE_ENTRIES) {

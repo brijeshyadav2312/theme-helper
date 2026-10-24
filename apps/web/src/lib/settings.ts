@@ -1,16 +1,23 @@
 import {
   CANVAS_PRESETS,
   DARK_STRATEGIES,
+  EDITABLE_SURFACE_ROLES,
   PERSONALITIES,
   normalizeHex,
   type CanvasPreset,
   type DarkStrategy,
+  type EditableSurfaceRole,
   type Personality,
 } from "@theme-helper/theme-ir";
 
 export type PreviewTab = "app" | "components" | "marketing";
-export type PanelTab = "inspector" | "audit" | "export";
+export type PanelTab = "surfaces" | "inspector" | "audit" | "export";
 export type ViewMode = "light" | "dark";
+
+export type SurfaceOverrides = Readonly<{
+  light: Partial<Record<EditableSurfaceRole, string>>;
+  dark: Partial<Record<EditableSurfaceRole, string>>;
+}>;
 
 export interface Settings {
   readonly seed: string;
@@ -21,6 +28,7 @@ export interface Settings {
   readonly canvas: CanvasPreset;
   readonly neutralTint: number;
   readonly accentHueShift: number;
+  readonly surfaceOverrides: SurfaceOverrides;
   readonly viewMode: ViewMode;
   readonly previewTab: PreviewTab;
   readonly panelTab: PanelTab;
@@ -63,6 +71,7 @@ export const PREVIEW_TABS: ReadonlyArray<{ id: PreviewTab; label: string }> = [
 ];
 
 export const PANEL_TABS: ReadonlyArray<{ id: PanelTab; label: string }> = [
+  { id: "surfaces", label: "Surfaces" },
   { id: "inspector", label: "Tokens" },
   { id: "audit", label: "Audit" },
   { id: "export", label: "Export" },
@@ -77,6 +86,7 @@ export const DEFAULT_SETTINGS: Settings = {
   canvas: "auto",
   neutralTint: 0.35,
   accentHueShift: 0,
+  surfaceOverrides: { light: {}, dark: {} },
   viewMode: "light",
   previewTab: "app",
   panelTab: "inspector",
@@ -112,6 +122,36 @@ function seedValue(value: string | null): string {
   }
 }
 
+function parseSurfaceOverrides(value: string | null): SurfaceOverrides {
+  if (!value) return { light: {}, dark: {} };
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (typeof parsed !== "object" || parsed === null) return { light: {}, dark: {} };
+    const result: SurfaceOverrides = { light: {}, dark: {} };
+    for (const mode of ["light", "dark"] as const) {
+      const values = (parsed as Record<string, unknown>)[mode];
+      if (typeof values !== "object" || values === null) continue;
+      const target = result[mode] as Partial<Record<EditableSurfaceRole, string>>;
+      for (const role of EDITABLE_SURFACE_ROLES) {
+        const candidate = (values as Record<string, unknown>)[role];
+        if (typeof candidate !== "string") continue;
+        try {
+          target[role] = normalizeHex(candidate);
+        } catch {
+          continue;
+        }
+      }
+    }
+    return result;
+  } catch {
+    return { light: {}, dark: {} };
+  }
+}
+
+function hasSurfaceOverrides(overrides: SurfaceOverrides): boolean {
+  return Object.keys(overrides.light).length > 0 || Object.keys(overrides.dark).length > 0;
+}
+
 export function readSettings(): Settings {
   const params = new URLSearchParams(window.location.search);
   return {
@@ -129,9 +169,10 @@ export function readSettings(): Settings {
       180,
       (current) => Math.round(current * 10) / 10,
     ),
+    surfaceOverrides: parseSurfaceOverrides(params.get("surfaces")),
     viewMode: params.get("mode") === "dark" ? "dark" : "light",
     previewTab: enumValue(params.get("preview"), ["app", "components", "marketing"] as const, "app"),
-    panelTab: enumValue(params.get("panel"), ["inspector", "audit", "export"] as const, "inspector"),
+    panelTab: enumValue(params.get("panel"), ["surfaces", "inspector", "audit", "export"] as const, "inspector"),
   };
 }
 
@@ -145,6 +186,9 @@ export function writeSettings(settings: Settings): void {
   if (settings.canvas !== DEFAULT_SETTINGS.canvas) params.set("canvas", settings.canvas);
   if (settings.neutralTint !== DEFAULT_SETTINGS.neutralTint) params.set("tint", String(settings.neutralTint));
   if (settings.accentHueShift !== 0) params.set("hue", String(settings.accentHueShift));
+  if (hasSurfaceOverrides(settings.surfaceOverrides)) {
+    params.set("surfaces", JSON.stringify(settings.surfaceOverrides));
+  }
   if (settings.viewMode !== "light") params.set("mode", settings.viewMode);
   if (settings.previewTab !== "app") params.set("preview", settings.previewTab);
   if (settings.panelTab !== "inspector") params.set("panel", settings.panelTab);

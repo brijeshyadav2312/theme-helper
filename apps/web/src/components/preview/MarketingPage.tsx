@@ -47,8 +47,8 @@ const TIERS = [
 
 export function MarketingPage() {
   return (
-    <div className="mk">
-      <header className="mk-nav">
+    <div className="mk" data-theme-role="background">
+      <header className="mk-nav" data-theme-role="surface">
         <div className="mk-logo">
           <span>◈</span> Palette
         </div>
@@ -91,8 +91,8 @@ export function MarketingPage() {
           <strong>Orbit</strong>
         </div>
 
-        <div className="mk-window">
-          <div className="mk-window-bar">
+        <div className="mk-window" data-theme-role="surface-raised">
+          <div className="mk-window-bar" data-theme-role="surface-sunken">
             <i /><i /><i />
             <span>theme.palette.app</span>
           </div>
@@ -164,7 +164,7 @@ export function MarketingPage() {
         </div>
         <div className="mk-tiers">
           {TIERS.map((tier) => (
-            <article key={tier.name} className={`mk-tier ${tier.featured ? "is-featured" : ""}`}>
+            <article key={tier.name} className={`mk-tier ${tier.featured ? "is-featured" : ""}`} data-theme-role="surface-raised">
               {tier.featured ? <span className="mk-tier-flag">Most popular</span> : null}
               <h3>{tier.name}</h3>
               <p className="mk-price">{tier.price}<small>{tier.note}</small></p>

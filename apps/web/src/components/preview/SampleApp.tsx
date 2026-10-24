@@ -53,8 +53,8 @@ function statusClass(status: string): string {
 
 export function SampleApp() {
   return (
-    <div className="pa">
-      <aside className="pa-sidebar">
+    <div className="pa" data-theme-role="background">
+      <aside className="pa-sidebar" data-theme-role="surface-sunken">
         <div className="pa-brand">
           <span className="pa-brand-mark">T</span>
           <span>Threadline</span>
@@ -74,7 +74,7 @@ export function SampleApp() {
           ))}
         </nav>
 
-        <div className="pa-upgrade">
+        <div className="pa-upgrade" data-theme-role="surface">
           <span className="pa-upgrade-icon">
             <Icon name="spark" size={16} />
           </span>
@@ -102,7 +102,7 @@ export function SampleApp() {
             <p className="pa-subtitle">Here is what moved while you were away.</p>
           </div>
           <div className="pa-topbar-actions">
-            <label className="pa-search">
+            <label className="pa-search" data-theme-role="input-bg">
               <Icon name="search" size={15} />
               <input placeholder="Search anything…" aria-label="Search" />
               <kbd>⌘K</kbd>
@@ -123,7 +123,7 @@ export function SampleApp() {
 
         <div className="pa-stats">
           {STATS.map((stat) => (
-            <article key={stat.label} className="pa-stat">
+            <article key={stat.label} className="pa-stat" data-theme-role="surface-raised">
               <p>{stat.label}</p>
               <div className="pa-stat-value">
                 <strong>{stat.value}</strong>
@@ -139,7 +139,7 @@ export function SampleApp() {
         </div>
 
         <div className="pa-grid">
-          <section className="pa-card">
+          <section className="pa-card" data-theme-role="surface-raised">
             <div className="pa-card-head">
               <div>
                 <h3>Throughput</h3>
@@ -178,7 +178,7 @@ export function SampleApp() {
             </div>
           </section>
 
-          <section className="pa-card">
+          <section className="pa-card" data-theme-role="surface-raised">
             <div className="pa-card-head">
               <div>
                 <h3>Recent activity</h3>
@@ -206,7 +206,7 @@ export function SampleApp() {
         </div>
 
         <div className="pa-grid pa-grid-aside">
-          <section className="pa-card pa-table-card">
+          <section className="pa-card pa-table-card" data-theme-role="surface-raised">
             <div className="pa-card-head">
               <div>
                 <h3>Priority projects</h3>
@@ -243,7 +243,7 @@ export function SampleApp() {
             </table>
           </section>
 
-          <section className="pa-card">
+          <section className="pa-card" data-theme-role="surface-raised">
             <div className="pa-card-head">
               <div>
                 <h3>Quick task</h3>

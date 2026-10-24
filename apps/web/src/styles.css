@@ -756,6 +756,15 @@ input[type="range"]:disabled {
   color: var(--pv-selection-text);
 }
 
+.preview-surface [data-theme-role] {
+  cursor: crosshair;
+}
+
+.preview-surface [data-theme-role]:hover {
+  outline: 2px dashed var(--pv-accent-border);
+  outline-offset: -2px;
+}
+
 /* Panel ------------------------------------------------------------ */
 
 .panel {
@@ -806,6 +815,377 @@ input[type="range"]:disabled {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+/* Surface editor ---------------------------------------------------- */
+
+.surface-panel {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--app-line-strong) transparent;
+}
+
+.surface-intro,
+.surface-editor-head,
+.surface-editor-actions,
+.surface-impact,
+.surface-color-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.surface-intro {
+  justify-content: space-between;
+}
+
+.surface-intro h3,
+.surface-editor-head h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.surface-intro p,
+.surface-editor-head p {
+  margin: 4px 0 0;
+  color: var(--app-faint);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.surface-safety {
+  flex: none;
+  border: 1px solid #3e8f6d66;
+  border-radius: 999px;
+  padding: 3px 7px;
+  color: var(--app-pass);
+  background: #1c513b33;
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+
+.surface-hierarchy {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  min-height: 78px;
+  padding: 10px;
+  border: 1px solid var(--app-line);
+  border-radius: 9px;
+  background: var(--app-surface-2);
+}
+
+.surface-layer {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid var(--app-line);
+  border-radius: 7px;
+  padding: 0;
+  overflow: hidden;
+  background: var(--app-surface-3);
+  color: var(--app-muted);
+  text-align: left;
+}
+
+.surface-layer:nth-child(2) {
+  margin-bottom: 8px;
+}
+
+.surface-layer:nth-child(3) {
+  margin-bottom: 16px;
+}
+
+.surface-layer.is-selected {
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 1px var(--app-accent) inset;
+}
+
+.surface-layer > span {
+  display: block;
+  height: 24px;
+  box-shadow: inset 0 0 0 1px #ffffff26;
+}
+
+.surface-layer small {
+  padding: 0 6px 5px;
+  overflow: hidden;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.surface-role-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.surface-role-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 6px;
+  background: transparent;
+  color: var(--app-muted);
+  text-align: left;
+}
+
+.surface-role-row:hover {
+  background: var(--app-surface-2);
+  border-color: var(--app-line);
+}
+
+.surface-role-row.is-selected {
+  background: var(--app-accent-soft);
+  border-color: #5764c966;
+  color: var(--app-text);
+}
+
+.surface-role-swatches {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 25px;
+  overflow: hidden;
+  border: 1px solid #ffffff26;
+  border-radius: 6px;
+}
+
+.surface-role-swatches i {
+  display: block;
+}
+
+.surface-role-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.surface-role-copy strong {
+  overflow: hidden;
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.surface-role-copy small,
+.surface-role-state,
+.surface-kicker,
+.surface-color-mode small,
+.surface-editor-actions span,
+.surface-impact small {
+  color: var(--app-faint);
+  font-size: 9.5px;
+}
+
+.surface-role-copy small,
+.surface-impact-roles code,
+.surface-editor-head code,
+.surface-hex-input {
+  font-family: var(--app-mono);
+}
+
+.surface-role-state {
+  border: 1px solid var(--app-line);
+  border-radius: 999px;
+  padding: 2px 5px;
+  white-space: nowrap;
+}
+
+.surface-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid var(--app-line);
+  padding-top: 14px;
+}
+
+.surface-editor-head {
+  justify-content: space-between;
+}
+
+.surface-editor-head code {
+  flex: none;
+  color: var(--app-faint);
+  font-size: 9.5px;
+}
+
+.surface-kicker {
+  display: block;
+  margin-bottom: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.surface-color-row {
+  position: relative;
+  align-items: center;
+  min-height: 38px;
+}
+
+.surface-color-mode {
+  display: flex;
+  min-width: 74px;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.surface-color-mode strong {
+  font-size: 11px;
+}
+
+.surface-color-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100px;
+  min-width: 0;
+  height: 32px;
+  flex: none;
+  padding: 3px 7px 3px 3px;
+  border: 1px solid var(--app-line-strong);
+  border-radius: 7px;
+  background: var(--app-surface-2);
+  color: var(--app-muted);
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease, transform 120ms ease;
+}
+
+.surface-color-control:hover {
+  border-color: var(--app-accent);
+  background: var(--app-surface-3);
+  transform: translateY(-1px);
+}
+
+.surface-color-control:focus-within {
+  outline: 2px solid #5c6cff66;
+  outline-offset: 2px;
+  border-color: var(--app-accent);
+}
+
+.surface-color-control input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.surface-color-preview {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 1px solid #ffffff40;
+  border-radius: 5px;
+  box-shadow: 0 1px 2px #00000055 inset, 0 1px 2px #00000033;
+}
+
+.surface-color-value {
+  overflow: hidden;
+  font-family: var(--app-mono);
+  font-size: 9.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.surface-color-edit {
+  margin-left: auto;
+  color: var(--app-faint);
+  font-size: 9px;
+}
+
+.surface-hex-input {
+  width: 92px;
+  min-width: 0;
+  border: 1px solid var(--app-line);
+  border-radius: 6px;
+  padding: 7px 8px;
+  background: var(--app-surface-2);
+  color: var(--app-text);
+  font-size: 10.5px;
+}
+
+.surface-hex-input:focus {
+  outline: 2px solid #5c6cff66;
+  outline-offset: 1px;
+  border-color: var(--app-accent);
+}
+
+.surface-hex-input.has-error {
+  border-color: var(--app-fail);
+}
+
+.surface-reset-button {
+  border: 0;
+  background: transparent;
+  color: var(--app-faint);
+  font-size: 10px;
+  padding: 5px 0;
+}
+
+.surface-reset-button:not(:disabled):hover,
+.surface-editor-actions .text-button:hover {
+  color: var(--app-text);
+}
+
+.surface-reset-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.surface-error {
+  position: absolute;
+  left: 80px;
+  top: calc(100% - 2px);
+  color: var(--app-fail);
+  font-size: 9px;
+}
+
+.surface-impact {
+  flex-direction: column;
+  border: 1px solid var(--app-line);
+  border-radius: 7px;
+  padding: 9px;
+  background: var(--app-surface-2);
+}
+
+.surface-impact strong {
+  display: block;
+  font-size: 11px;
+}
+
+.surface-impact-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 7px;
+}
+
+.surface-impact-roles code {
+  border: 1px solid var(--app-line);
+  border-radius: 4px;
+  padding: 2px 4px;
+  color: var(--app-muted);
+  font-size: 9px;
+}
+
+.surface-editor-actions {
+  align-items: center;
+  justify-content: space-between;
 }
 
 /* Inspector -------------------------------------------------------- */

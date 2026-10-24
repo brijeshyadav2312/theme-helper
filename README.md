@@ -154,6 +154,22 @@ canvas changes.
 Preview variables use the `pv` prefix so they cannot collide with exported `th`
 tokens.
 
+## Deploy to Vercel
+
+This repository is a workspace monorepo. Configure the Vercel project with the
+repository root (`.`) as its **Root Directory**. The checked-in `vercel.json`
+supplies the remaining settings:
+
+```text
+Install command: npm ci --include=dev
+Build command: npm run build
+Output directory: apps/web/dist
+Framework: Vite
+```
+
+Do not set `apps/web` as the Vercel Root Directory: Vercel installs from the
+configured root and the web workspace imports source packages from `packages/*`.
+
 ## Packages
 
 | Package | Responsibility |

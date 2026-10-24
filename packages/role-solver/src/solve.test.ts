@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  EDITABLE_SURFACE_ROLES,
   PAIR_RULES,
   ROLE_NAMES,
   parseTheme,
@@ -68,6 +69,57 @@ describe("solveTheme", () => {
     const vivid = solveTheme({ seed: "#5b6cff", personality: "vivid" }).theme;
     expect(precise.modes.light.accent).not.toBe(vivid.modes.light.accent);
     expect(precise.palettes.accent.light).not.toEqual(vivid.palettes.accent.light);
+  });
+
+  it("applies surface overrides while repairing dependent foregrounds", () => {
+    const result = solveTheme(
+      { seed: "#5b6cff" },
+      {
+        surfaceOverrides: {
+          light: { "surface-raised": "#dfe6ff" },
+          dark: { background: "#111827" },
+        },
+      },
+    );
+
+    expect(result.theme.modes.light["surface-raised"]).toBe("#dfe6ff");
+    expect(result.theme.modes.dark.background).toBe("#111827");
+    expect(result.diagnostics).toEqual([]);
+    expect(result.theme.meta.id).not.toBe(solveTheme({ seed: "#5b6cff" }).theme.meta.id);
+  });
+
+  it("normalizes short surface overrides and rejects invalid colors", () => {
+    const result = solveTheme(
+      { seed: "#5b6cff" },
+      { surfaceOverrides: { light: { surface: "#abc" } } },
+    );
+    expect(result.theme.modes.light.surface).toBe("#aabbcc");
+
+    expect(() =>
+      solveTheme(
+        { seed: "#5b6cff" },
+        { surfaceOverrides: { light: { surface: "not-a-color" } } },
+      ),
+    ).toThrow(/hex color/);
+  });
+
+  it("keeps every editable surface override usable at extreme values", () => {
+    const result = solveTheme(
+      { seed: "#5b6cff" },
+      {
+        surfaceOverrides: {
+          light: Object.fromEntries(EDITABLE_SURFACE_ROLES.map((role) => [role, "#ffffff"])),
+          dark: Object.fromEntries(EDITABLE_SURFACE_ROLES.map((role) => [role, "#000000"])),
+        },
+      },
+    );
+
+    expect(result.diagnostics).toEqual([]);
+    for (const mode of ["light", "dark"] as const) {
+      for (const role of EDITABLE_SURFACE_ROLES) {
+        expect(result.theme.modes[mode][role]).toMatch(/^#[0-9a-f]{6}$/);
+      }
+    }
   });
 
   it("keeps pair ids unique", () => {

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import type { ThemeIR } from "@theme-helper/theme-ir";
+import { useState, type MouseEvent } from "react";
+import type { EditableSurfaceRole, ThemeIR } from "@theme-helper/theme-ir";
 import {
   PREVIEW_TABS,
   type Settings,
@@ -14,11 +14,18 @@ interface PreviewFrameProps {
   readonly theme: ThemeIR;
   readonly settings: Settings;
   readonly onChange: (patch: Partial<Settings>) => void;
+  readonly onSelectSurfaceRole: (role: EditableSurfaceRole) => void;
 }
 
-export function PreviewFrame({ theme, settings, onChange }: PreviewFrameProps) {
+export function PreviewFrame({ theme, settings, onChange, onSelectSurfaceRole }: PreviewFrameProps) {
   const [width, setWidth] = useState<"desktop" | "mobile">("desktop");
   const mode: ViewMode = settings.viewMode;
+
+  const onPreviewClick = (event: MouseEvent<HTMLDivElement>) => {
+    const element = (event.target as HTMLElement).closest<HTMLElement>("[data-theme-role]");
+    const role = element?.dataset.themeRole as EditableSurfaceRole | undefined;
+    if (role) onSelectSurfaceRole(role);
+  };
 
   return (
     <section className="stage" aria-label="Theme preview">
@@ -86,6 +93,7 @@ export function PreviewFrame({ theme, settings, onChange }: PreviewFrameProps) {
           className={`preview-surface preview-${settings.previewTab}`}
           style={previewStyle(theme, mode)}
           data-mode={mode}
+          onClick={onPreviewClick}
         >
           {settings.previewTab === "app" ? <SampleApp /> : null}
           {settings.previewTab === "components" ? <ComponentGallery /> : null}
