@@ -16,9 +16,18 @@ export interface ExportResult {
   readonly content: string;
 }
 
+export function cleanPrefix(prefix: string): string {
+  return prefix.replace(/[^a-zA-Z0-9-_]/g, "").replace(/^-+/, "");
+}
+
 export function cssVarName(prefix: string, name: string): string {
-  const clean = prefix.replace(/[^a-zA-Z0-9-_]/g, "").replace(/^-+/, "");
+  const clean = cleanPrefix(prefix);
   return clean ? `--${clean}-${name}` : `--${name}`;
+}
+
+export function radiusVarName(prefix = "th"): string {
+  const clean = cleanPrefix(prefix);
+  return clean === "th" || clean.length === 0 ? "--radius" : `--${clean}-radius`;
 }
 
 export function roleVariables(

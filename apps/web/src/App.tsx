@@ -18,7 +18,7 @@ import {
 
 export function App() {
   const [settings, setSettings] = useState<Settings>(readSettings);
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
 
   const onChange = (patch: Partial<Settings>) => {
     setSettings((current) => ({ ...current, ...patch }));
@@ -70,10 +70,15 @@ export function App() {
       prefix: "th",
       includeSystemFallback: true,
     });
-    void copyText(css.content).then(() => {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1400);
-    });
+    void copyText(css.content)
+      .then(() => {
+        setCopyState("copied");
+        window.setTimeout(() => setCopyState("idle"), 1400);
+      })
+      .catch(() => {
+        setCopyState("failed");
+        window.setTimeout(() => setCopyState("idle"), 1800);
+      });
   };
 
   return (
@@ -99,7 +104,7 @@ export function App() {
             <span>audit</span>
           </span>
           <button type="button" className="appbar-button" onClick={copyCss}>
-            {copied ? "Copied CSS" : "Copy CSS"}
+            {copyState === "copied" ? "Copied CSS" : copyState === "failed" ? "Copy failed" : "Copy CSS"}
           </button>
         </div>
       </header>

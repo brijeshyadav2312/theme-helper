@@ -9,6 +9,7 @@ const DEFAULT_THEME = resolve(SKILL_DIR, "assets/default.theme.json");
 
 const STRING_FLAGS = new Set(["theme", "target", "prefix", "marker", "mode"]);
 const BOOLEAN_FLAGS = new Set(["palettes", "radius", "stdout", "dry-run", "help"]);
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
 function usage() {
   return `Usage:
@@ -84,17 +85,49 @@ function variableName(prefix, name) {
   return prefix ? `--${prefix}-${name}` : `--${name}`;
 }
 
-function assertTheme(theme) {
+function assertTheme(theme, referenceTheme) {
   if (!theme || typeof theme !== "object") {
     throw new Error("Theme file must contain a JSON object.");
   }
   if (!theme.modes || typeof theme.modes !== "object") {
     throw new Error("Theme is missing a modes object.");
   }
+  if (!theme.palettes || typeof theme.palettes !== "object") {
+    throw new Error("Theme is missing a palettes object.");
+  }
+
+  const expectedRoles = Object.keys(referenceTheme.modes.light).sort();
+  const expectedPalettes = Object.keys(referenceTheme.palettes).sort();
+
   for (const mode of ["light", "dark"]) {
     const roles = theme.modes[mode];
-    if (!roles || typeof roles !== "object" || Object.keys(roles).length === 0) {
+    if (!roles || typeof roles !== "object") {
       throw new Error(`Theme is missing ${mode} mode roles.`);
+    }
+    const actualRoles = Object.keys(roles).sort();
+    if (JSON.stringify(actualRoles) !== JSON.stringify(expectedRoles)) {
+      throw new Error(`Theme ${mode} mode must contain the complete semantic role set.`);
+    }
+    for (const [role, value] of Object.entries(roles)) {
+      if (typeof value !== "string" || !HEX_COLOR.test(value)) {
+        throw new Error(`Role "${role}" in ${mode} mode must be a 6-digit hex color.`);
+      }
+    }
+  }
+
+  const actualPalettes = Object.keys(theme.palettes).sort();
+  if (JSON.stringify(actualPalettes) !== JSON.stringify(expectedPalettes)) {
+    throw new Error("Theme must contain the complete palette set.");
+  }
+  for (const [name, ramp] of Object.entries(theme.palettes)) {
+    if (!ramp || typeof ramp !== "object" || !HEX_COLOR.test(ramp.baseHex)) {
+      throw new Error(`Palette "${name}" is missing a valid baseHex color.`);
+    }
+    for (const mode of ["light", "dark"]) {
+      const steps = ramp[mode];
+      if (!Array.isArray(steps) || steps.length !== 12 || steps.some((value) => typeof value !== "string" || !HEX_COLOR.test(value))) {
+        throw new Error(`Palette "${name}" must contain twelve 6-digit hex colors for ${mode} mode.`);
+      }
     }
   }
 }
@@ -202,7 +235,13 @@ async function main() {
   } catch (error) {
     throw new Error(`Could not parse ${themePath}: ${error.message}`);
   }
-  assertTheme(theme);
+  let referenceTheme;
+  try {
+    referenceTheme = JSON.parse(await readFile(DEFAULT_THEME, "utf8"));
+  } catch (error) {
+    throw new Error(`Could not read the bundled default theme: ${error.message}`);
+  }
+  assertTheme(theme, referenceTheme);
   options.theme = theme;
 
   const insertion = markedBlock("", options);

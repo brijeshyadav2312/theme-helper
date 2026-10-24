@@ -30,6 +30,20 @@ describe("exporters", () => {
     expect(css).not.toContain("--app-background: undefined");
   });
 
+  it("keeps the default radius variable backward-compatible", () => {
+    expect(exportTheme(theme, "css").content).toContain("--radius: 8px;");
+  });
+
+  it("keeps custom prefixes consistent across roles and radius", () => {
+    const css = exportTheme(theme, "css", { prefix: "app" }).content;
+    const tailwind = exportTheme(theme, "tailwind", { prefix: "-app" }).content;
+    expect(css).toContain("--app-radius: 8px;");
+    expect(css).not.toContain("--radius: 8px;");
+    expect(tailwind).toContain("var(--app-background)");
+    expect(tailwind).toContain("var(--app-radius)");
+    expect(tailwind).not.toContain("var(---app-");
+  });
+
   it("supports a system dark fallback", () => {
     const css = exportTheme(theme, "css", { includeSystemFallback: true }).content;
     expect(css).toContain("@media (prefers-color-scheme: dark)");
@@ -41,6 +55,7 @@ describe("exporters", () => {
     expect(css).toContain("--primary-foreground:");
     expect(css).toContain("--destructive:");
     expect(css).toContain("@theme inline");
+    expect(css).toContain('[data-theme="dark"]');
   });
 
   it("maps bootstrap and daisyUI tokens", () => {

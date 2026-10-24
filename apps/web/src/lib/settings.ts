@@ -2,6 +2,7 @@ import {
   CANVAS_PRESETS,
   DARK_STRATEGIES,
   PERSONALITIES,
+  normalizeHex,
   type CanvasPreset,
   type DarkStrategy,
   type Personality,
@@ -89,24 +90,45 @@ function enumValue<T extends string>(
   return value && (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
 }
 
-function numberValue(value: string | null, fallback: number, min: number, max: number): number {
+function numberValue(
+  value: string | null,
+  fallback: number,
+  min: number,
+  max: number,
+  normalize: (value: number) => number = (current) => current,
+): number {
   if (value === null) return fallback;
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return fallback;
-  return Math.min(max, Math.max(min, parsed));
+  return normalize(Math.min(max, Math.max(min, parsed)));
+}
+
+function seedValue(value: string | null): string {
+  if (value === null) return DEFAULT_SETTINGS.seed;
+  try {
+    return normalizeHex(value);
+  } catch {
+    return DEFAULT_SETTINGS.seed;
+  }
 }
 
 export function readSettings(): Settings {
   const params = new URLSearchParams(window.location.search);
   return {
-    seed: params.get("seed") ?? DEFAULT_SETTINGS.seed,
+    seed: seedValue(params.get("seed")),
     personality: enumValue(params.get("personality"), PERSONALITIES, DEFAULT_SETTINGS.personality),
-    contrast: numberValue(params.get("contrast"), DEFAULT_SETTINGS.contrast, 0, 100),
+    contrast: numberValue(params.get("contrast"), DEFAULT_SETTINGS.contrast, 0, 100, Math.round),
     darkStrategy: enumValue(params.get("dark"), DARK_STRATEGIES, DEFAULT_SETTINGS.darkStrategy),
-    radius: numberValue(params.get("radius"), DEFAULT_SETTINGS.radius, 0, 32),
+    radius: numberValue(params.get("radius"), DEFAULT_SETTINGS.radius, 0, 32, Math.round),
     canvas: enumValue(params.get("canvas"), CANVAS_PRESETS, DEFAULT_SETTINGS.canvas),
     neutralTint: numberValue(params.get("tint"), DEFAULT_SETTINGS.neutralTint, 0, 1),
-    accentHueShift: numberValue(params.get("hue"), DEFAULT_SETTINGS.accentHueShift, -180, 180),
+    accentHueShift: numberValue(
+      params.get("hue"),
+      DEFAULT_SETTINGS.accentHueShift,
+      -180,
+      180,
+      (current) => Math.round(current * 10) / 10,
+    ),
     viewMode: params.get("mode") === "dark" ? "dark" : "light",
     previewTab: enumValue(params.get("preview"), ["app", "components", "marketing"] as const, "app"),
     panelTab: enumValue(params.get("panel"), ["inspector", "audit", "export"] as const, "inspector"),

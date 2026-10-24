@@ -1,6 +1,7 @@
 import type { ThemeIR } from "@theme-helper/theme-ir";
 import {
   block,
+  radiusVarName,
   header,
   paletteVariables,
   roleVariables,
@@ -14,7 +15,7 @@ export function cssVariables(
   includePalettes = true,
 ): { light: Array<[string, string]>; dark: Array<[string, string]> } {
   const base: Array<[string, string]> = [
-    ["--radius", `${theme.config.radius}px`],
+    [radiusVarName(prefix), `${theme.config.radius}px`],
   ];
   if (includePalettes) {
     base.push(...paletteVariables(theme, "light", prefix));

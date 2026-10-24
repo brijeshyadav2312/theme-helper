@@ -2,7 +2,9 @@ import type { ThemeIR } from "@theme-helper/theme-ir";
 import { cssVariables } from "./css.js";
 import {
   block,
+  cssVarName,
   header,
+  radiusVarName,
   type ExportOptions,
   type ExportResult,
 } from "./shared.js";
@@ -14,17 +16,18 @@ export function exportTailwind(
   const prefix = options.prefix ?? "th";
   const vars = cssVariables(theme, prefix, options.includePalettes ?? true);
   const roles = Object.keys(theme.modes.light);
+  const radius = radiusVarName(prefix);
 
   const themeEntries: Array<[string, string]> = [
     ...roles.map((role): [string, string] => [
       `--color-${role}`,
-      `var(${prefix ? `--${prefix}-${role}` : `--${role}`})`,
+      `var(${cssVarName(prefix, role)})`,
     ]),
-    ["--radius-theme", "var(--radius)"],
-    ["--radius-theme-sm", "calc(var(--radius) - 4px)"],
-    ["--radius-theme-md", "calc(var(--radius) - 2px)"],
-    ["--radius-theme-lg", "var(--radius)"],
-    ["--radius-theme-xl", "calc(var(--radius) + 4px)"],
+    ["--radius-theme", `var(${radius})`],
+    ["--radius-theme-sm", `calc(var(${radius}) - 4px)`],
+    ["--radius-theme-md", `calc(var(${radius}) - 2px)`],
+    ["--radius-theme-lg", `var(${radius})`],
+    ["--radius-theme-xl", `calc(var(${radius}) + 4px)`],
   ];
 
   const parts = [

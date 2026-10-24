@@ -1423,7 +1423,7 @@ input[type="range"]:disabled {
 /* ------------------------------------------------------------------ */
 
 .preview-surface {
-  --pv-radius: var(--radius, 8px);
+  --pv-radius: 8px;
 }
 
 .pa,

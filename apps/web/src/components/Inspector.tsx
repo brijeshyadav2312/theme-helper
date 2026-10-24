@@ -73,6 +73,7 @@ function roleMetrics(theme: ThemeIR, role: RoleName, mode: ViewMode) {
 export function Inspector({ theme, mode }: InspectorProps) {
   const [query, setQuery] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
+  const [copyFailed, setCopyFailed] = useState(false);
   const roles = theme.modes[mode];
 
   const grouped = useMemo(() => {
@@ -90,10 +91,16 @@ export function Inspector({ theme, mode }: InspectorProps) {
   }, [query]);
 
   const copy = (value: string) => {
-    void copyText(value).then(() => {
-      setCopied(value);
-      window.setTimeout(() => setCopied(null), 1200);
-    });
+    void copyText(value)
+      .then(() => {
+        setCopyFailed(false);
+        setCopied(value);
+        window.setTimeout(() => setCopied(null), 1200);
+      })
+      .catch(() => {
+        setCopyFailed(true);
+        window.setTimeout(() => setCopyFailed(false), 1800);
+      });
   };
 
   return (
@@ -108,6 +115,7 @@ export function Inspector({ theme, mode }: InspectorProps) {
           />
         </label>
         <span className="panel-count">{ROLE_NAMES.length} roles</span>
+        {copyFailed ? <span className="field-error">Copy failed</span> : null}
       </div>
 
       <div className="inspector-scroll">

@@ -17,7 +17,7 @@ export function ExportPanel({ theme }: ExportPanelProps) {
   const [prefix, setPrefix] = useState("th");
   const [includePalettes, setIncludePalettes] = useState(true);
   const [systemFallback, setSystemFallback] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
 
   const result = useMemo(
     () =>
@@ -30,10 +30,15 @@ export function ExportPanel({ theme }: ExportPanelProps) {
   );
 
   const copy = () => {
-    void copyText(result.content).then(() => {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1400);
-    });
+    void copyText(result.content)
+      .then(() => {
+        setCopyState("copied");
+        window.setTimeout(() => setCopyState("idle"), 1400);
+      })
+      .catch(() => {
+        setCopyState("failed");
+        window.setTimeout(() => setCopyState("idle"), 1800);
+      });
   };
 
   return (
@@ -87,7 +92,7 @@ export function ExportPanel({ theme }: ExportPanelProps) {
         <span>{result.content.length.toLocaleString()} bytes</span>
         <div className="export-actions">
           <button type="button" className="panel-button" onClick={copy}>
-            {copied ? "Copied" : "Copy"}
+            {copyState === "copied" ? "Copied" : copyState === "failed" ? "Copy failed" : "Copy"}
           </button>
           <button
             type="button"

@@ -4,8 +4,6 @@ import { basename, dirname, join } from "node:path";
 import { auditTheme, formatAuditReport } from "@theme-helper/audit";
 import {
   EXPORT_FORMATS,
-  EXPORT_LABELS,
-  exportAll,
   exportTheme,
   type ExportFormat,
 } from "@theme-helper/exporters";
@@ -216,7 +214,7 @@ async function commandExport(
 
   const out = values.out;
   if (!out) {
-    const results = formats.length === 1 ? [exportTheme(theme, formats[0] as ExportFormat)] : exportAll(theme);
+    const results = formats.map((format) => exportTheme(theme, format));
     for (const result of results) {
       process.stdout.write(`\n/* ${result.filename} */\n${result.content}\n`);
     }
@@ -270,4 +268,7 @@ async function main(): Promise<void> {
   }
 }
 
-void main();
+void main().catch((error: unknown) => {
+  process.stderr.write(`error: ${(error as Error).message}\n`);
+  process.exitCode = 1;
+});
