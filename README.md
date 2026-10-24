@@ -156,19 +156,22 @@ tokens.
 
 ## Deploy to Vercel
 
-This repository is a workspace monorepo. Configure the Vercel project with the
-repository root (`.`) as its **Root Directory**. The checked-in `vercel.json`
-supplies the remaining settings:
+This repository is a workspace monorepo. Configure the Vercel project with
+`apps/web` as its **Root Directory**. The checked-in `apps/web/vercel.json`
+installs the root workspace dependencies, runs the root workspace build, and
+serves the web workspace output:
 
 ```text
-Install command: npm ci --include=dev
-Build command: npm run build
-Output directory: apps/web/dist
+Root directory: apps/web
+Install command: cd ../.. && npm ci --include=dev
+Build command: cd ../.. && npm run build
+Output directory: dist
 Framework: Vite
 ```
 
-Do not set `apps/web` as the Vercel Root Directory: Vercel installs from the
-configured root and the web workspace imports source packages from `packages/*`.
+This is important because the web workspace imports source packages from
+`packages/*` and the TypeScript/Vite toolchain is installed at the repository
+root.
 
 ## Packages
 
